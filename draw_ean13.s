@@ -1,55 +1,14 @@
-	section	.rodata
-f_dig:	db	0b00000011	; first '0': LLLLLL (last 2 bits are padding)
-	db	0b00101111	; first '1': LLGLGG
-	db	0b00110111	; first '2': LLGGLG
-	db	0b00111011	; first '3': LLGGGL
-	db	0b01001111	; first '4': LGLLGG
-	db	0b01100111	; first '5': LGGLLG
-	db	0b01110011	; first '6': LGGGLL
-	db	0b01010111	; first '7': LGLGLG
-	db	0b01011011	; first '8': LGLGGL
-	db	0b01101011	; first '9': LGGLGL
-code:	db	0b01001111	; G0 encoding (last bit is padding)
-	db	0b00011011	; L0
-	db	0b01100111	; G1
-	db	0b00110011	; L1
-	db	0b00110111	; G2
-	db	0b00100111	; L2
-	db	0b01000011	; G3
-	db	0b01111011	; L3
-	db	0b00111011	; G4
-	db	0b01000111	; L4
-	db	0b01110011	; G5
-	db	0b01100011	; L5
-	db	0b00001011	; G6
-	db	0b01011111	; L6
-	db	0b00100011	; G7
-	db	0b01110111	; L7
-	db	0b00010011	; G8
-	db	0b01101111	; L8
-	db	0b00101111	; G9
-	db	0b00010111	; L9
-R_code:	db	0b11100101	; R0
-	db	0b11001101	; R1
-	db	0b11011001	; R2
-	db	0b10000101	; R3
-	db	0b10111001	; R4
-	db	0b10011101	; R5
-	db	0b10100001	; R6
-	db	0b10001001	; R7
-	db	0b10010001	; R8
-	db	0b11101001	; R9
-
+	default	rel
 	section	.text
 	global	draw_ean13
 draw_ean13:	; void draw_ean13(void *img, unsigned int stride, unsigned int height, unsigned int modwidth, char *digits)
-; prologue
+; prologue:
 	push	ebp     ; save caller frame pointer
 	mov	ebp, esp        ; set frame pointer
 	push	ebx
 	push	esi
 	push	edi
-; body
+; body:
 ; [ebp+8] - dst ptr (file pixel data array)
 ; [ebp+12] - stride
 ; [ebp+16] - height
@@ -128,8 +87,7 @@ white2:	add	edi, eax
 	add	edi, eax
 	add	edi, eax	; white bar
 	call	black
-
-; epilogue
+; epilogue:
 	pop	edi
 	pop	esi
 	pop	ebx
@@ -160,18 +118,45 @@ width_loop:
 	pop	ebx	; restore ebx
 	pop	edi	; restore previous dst ptr
 	ret
-	
-; wartość funkcji jest zwracana w EAX
 
-; rejestry "bezpieczne": EAX, ECX, EDX
-; rejestry zachowywane: EBX, ESI, EDI
-; rejestry specjalne: ESP, EBP
-
-; argumenty funkcji są przekazywane w [EBP+8], [EBP+12], [EBP+16], etc.
-; zmienne lokalne są zapisywane z wyrównaniem 1-4 (większe niż 4B są wyrównywane do 4)
-; alokacja miejsca na zmienne lokalne to najmniejsza możliwa wielokrotność 4
-
-; inclusive upper bound: <=
-; exclusive upper bound: <
-; wartość X jest w przedziale [a, b) jeśli (unsigned)(X-a) < b-a -- w assembly oznacza to X-a below b-a
-; wartość Y nie jest w przedziale [a, c] jesli Y-a above c-a
+section	.rodata	align=1
+f_dig:	db	0b00000011	; first '0': LLLLLL (last 2 bits are padding)
+	db	0b00101111	; first '1': LLGLGG
+	db	0b00110111	; first '2': LLGGLG
+	db	0b00111011	; first '3': LLGGGL
+	db	0b01001111	; first '4': LGLLGG
+	db	0b01100111	; first '5': LGGLLG
+	db	0b01110011	; first '6': LGGGLL
+	db	0b01010111	; first '7': LGLGLG
+	db	0b01011011	; first '8': LGLGGL
+	db	0b01101011	; first '9': LGGLGL
+code:	db	0b01001111	; G0 encoding (last bit is padding)
+	db	0b00011011	; L0
+	db	0b01100111	; G1
+	db	0b00110011	; L1
+	db	0b00110111	; G2
+	db	0b00100111	; L2
+	db	0b01000011	; G3
+	db	0b01111011	; L3
+	db	0b00111011	; G4
+	db	0b01000111	; L4
+	db	0b01110011	; G5
+	db	0b01100011	; L5
+	db	0b00001011	; G6
+	db	0b01011111	; L6
+	db	0b00100011	; G7
+	db	0b01110111	; L7
+	db	0b00010011	; G8
+	db	0b01101111	; L8
+	db	0b00101111	; G9
+	db	0b00010111	; L9
+R_code:	db	0b11100101	; R0
+	db	0b11001101	; R1
+	db	0b11011001	; R2
+	db	0b10000101	; R3
+	db	0b10111001	; R4
+	db	0b10011101	; R5
+	db	0b10100001	; R6
+	db	0b10001001	; R7
+	db	0b10010001	; R8
+	db	0b11101001	; R9
