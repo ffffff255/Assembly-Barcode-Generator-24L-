@@ -1,311 +1,134 @@
+	section	.rodata
+f_dig:	db	0b00000011	; first '0': LLLLLL (last 2 bits are padding)
+	db	0b00101111	; first '1': LLGLGG
+	db	0b00110111	; first '2': LLGGLG
+	db	0b00111011	; first '3': LLGGGL
+	db	0b01001111	; first '4': LGLLGG
+	db	0b01100111	; first '5': LGGLLG
+	db	0b01110011	; first '6': LGGGLL
+	db	0b01010111	; first '7': LGLGLG
+	db	0b01011011	; first '8': LGLGGL
+	db	0b01101011	; first '9': LGGLGL
+code:	db	0b01001111	; G0 encoding (last bit is padding)
+	db	0b00011011	; L0
+	db	0b01100111	; G1
+	db	0b00110011	; L1
+	db	0b00110111	; G2
+	db	0b00100111	; L2
+	db	0b01000011	; G3
+	db	0b01111011	; L3
+	db	0b00111011	; G4
+	db	0b01000111	; L4
+	db	0b01110011	; G5
+	db	0b01100011	; L5
+	db	0b00001011	; G6
+	db	0b01011111	; L6
+	db	0b00100011	; G7
+	db	0b01110111	; L7
+	db	0b00010011	; G8
+	db	0b01101111	; L8
+	db	0b00101111	; G9
+	db	0b00010111	; L9
+R_code:	db	0b11100101	; R0
+	db	0b11001101	; R1
+	db	0b11011001	; R2
+	db	0b10000101	; R3
+	db	0b10111001	; R4
+	db	0b10011101	; R5
+	db	0b10100001	; R6
+	db	0b10001001	; R7
+	db	0b10010001	; R8
+	db	0b11101001	; R9
+
 	section	.text
 	global	draw_ean13
 draw_ean13:	; void draw_ean13(void *img, unsigned int stride, unsigned int height, unsigned int modwidth, char *digits)
 ; prologue
 	push	ebp     ; save caller frame pointer
 	mov	ebp, esp        ; set frame pointer
-	sub	esp, 12  ; allocate memory for the barcode encoding
+;	sub	esp, 30+2  ; allocate memory for the tables of encoding sequences and code values
 	push	ebx
 	push	esi
 	push	edi
 ; body
-; [ebp+8] - dst ptr (file)
+; [ebp+8] - dst ptr (file pixel data array)
 ; [ebp+12] - stride
 ; [ebp+16] - height
 ; [ebp+20] - modwidth
 ; [ebp+24] - src ptr (digits)
+; initial register setting:
 	mov	esi, [ebp+24]	; src ptr (digits)
-	lea	edi, [ebp-12]	; dst ptr (local encoding variables)
-first_digit:
-	cmp	byte [esi], '9'
-	je	first9
-	cmp	byte [esi], '8'
-	je	first8
-	cmp	byte [esi], '7'
-	je	first7
-	cmp	byte [esi], '6'
-	je	first6
-	cmp	byte [esi], '5'
-	je	first5
-	cmp	byte [esi], '4'
-	je	first4
-	cmp	byte [esi], '3'
-	je	first3
-	cmp	byte [esi], '2'
-	je	first2
-	cmp	byte [esi], '1'
-	je	first1
-first0:	; LLLLLL
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first1:	; LLGLGG
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first2:	; LLGGLG
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first3:	; LLGGGL
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first4:	; LGLLGG
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first5:	; LGGLLG
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first6:	; LGGGLL
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first7:	; LGLGLG
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first8:	; LGLGGL
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	jmp	encode_R
-first9:	; LGGLGL
-	inc	esi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-	call	G_code
-	inc	esi
-	inc	edi
-	call	L_code
-	inc	esi
-	inc	edi
-encode_R:
-	call	R_code
-	inc	esi
-	inc	edi
-	cmp	edi, ebp
-	jne	encode_R	; loop while dst != EBP
-; the number is now encoded in the local variables' range [EBP-12, EBP-1]
-
-	mov	edi, [ebp+8]	; dst ptr (file contents)
-; draw start marker (black, white, black):
-	call	black_bar
-	add	edi, [ebp+20]
-	add	edi, [ebp+20]	; white bar
-	call	black_bar
-	add	edi, [ebp+20]
-	lea	esi, [ebp-12]	; src ptr (encoded digits)
-drawL:
-	mov	dh, [esi]	; get digit encoding
-	mov	ebx, 7	; ctr: read 7 bits
-Ldigit_loop:
-	mov	dl, dh	; copy digit encoding
-	and	dl, 0b1000000	; get first bit
-	jz	skipL	; skip if 0 (white bar)
-	call	black_bar
-skipL:	add	edi, [ebp+20]
-	shl	dh, 1	; shift digit encoding by 1 bit to read the next in next iteration
-	dec	ebx	; ctr--
-	jnz	Ldigit_loop	; get next bit if unread bits remain
-; end of digit loop, entire digit encoding drawn
+	mov	edi, [ebp+8]	; dst ptr (pixel array)
+	mov	eax, [ebp+20]	; modwidth
+	xor	ebx, ebx	; set ebx to 0
+; draw start marker (101):
+	call	black
+	add	edi, eax
+	add	edi, eax	; white bar
+	call	black
+	add	edi, eax
+; determine encoding sequence of digits 2-7 based on the first digit:
+	mov	bl, [esi]	; get first digit
 	inc	esi	; src++
-	lea	ebx, [ebp-6]
-	cmp	esi, ebx
-	jnz	drawL	; draw next digit if unread LH digits remain
-; end of drawL loop, first 6 digit encodings drawn
+	add	bl, -'0'	; char to int (ebx is now equal to the appropriate data offset)
+	mov	dh, [f_dig+ebx]	; dh - L/G encoding sequence (padding: 0b......11)
+; digit encoding loop (first half):
+encode1:
+	mov	bl, [esi]	; get digit
+	inc	esi	; src++
+	add	bl, -'0'	; char to int
+	shl	bl, 1	; bl *= 2
+	test	dh, dh
+	js	G_skip	; keep G encoding if MSb==1
+	inc	bl	; offset to L encoding
+G_skip:	mov	dl, [code+ebx]	; dl - digit encoding
+; inner digit-drawing loop:
+draw1:
+	test	dl, dl
+	jns	white1	; skip drawing black pixels if MSb==0
+	call	black
+white1:	add	edi, eax	; dst += modwidth
+	shl	dl, 1	; get next encoding module
+	cmp	dl, 0b10000000
+	jne	draw1	; loop if end of encoding (padding) not reached
+; end of inner loop
+	shl	dh, 1	; get next L/G sequence value
+	cmp	dh, 0b11000000
+	jne	encode1	; loop if end of sequence not reached
+; end of first encoding loop
 ; draw center marker (01010):
-	add	edi, [ebp+20]	; white bar
-	call	black_bar
-	add	edi, [ebp+20]
-	add	edi, [ebp+20]	; white bar
-	call	black_bar
-	add	edi, [ebp+20]
-	add	edi, [ebp+20]	; white bar
-drawR:
-	mov	dh, [esi]
-	mov	ebx, 7
-Rdigit_loop:
-	mov	dl, dh
-	and	dl, 0b1000000
-	jz	skipR
-	call	black_bar
-skipR:	add	edi, [ebp+20]
-	shl	dh, 1
-	dec	ebx
-	jnz	Rdigit_loop
+	add	edi, eax	; white bar
+	call	black
+	add	edi, eax
+	add	edi, eax	; white bar
+	call	black
+	add	edi, eax
+	add	edi, eax	; white bar
+; digit encoding loop (second half):
+	mov	dh, 6	; dh - counter
+encode2:
+	mov	bl, [esi]
 	inc	esi
-	cmp	esi, ebp
-	jne	drawR
-; all digits drawn, draw end marker (101):
-	call	black_bar
-	add	edi, [ebp+20]
-	add	edi, [ebp+20]	; white bar
-	call	black_bar
+	add	bl, -'0'
+	mov	dl, [R_code+ebx]	; dl - R digit encoding
+; inner digit-drawing loop:
+draw2:
+	test	dl, dl
+	jns	white2
+	call	black
+white2:	add	edi, eax
+	shl	dl, 1
+	cmp	dl, 0b10000000
+	jne	draw2
+; end of inner loop
+	dec	dh
+	jnz	encode2	; loop if remaining digits
+; end of second encoding loop
+; draw end marker (101):
+	call	black
+	add	edi, eax
+	add	edi, eax	; white bar
+	call	black
 
 ; epilogue
 	pop	edi
@@ -315,143 +138,28 @@ skipR:	add	edi, [ebp+20]
 	pop	ebp     ; restore caller frame pointer
 	ret
 
-L_code:
-	cmp	byte [esi], '9'
-	je	L_9
-	cmp	byte [esi], '8'
-	je	L_8
-	cmp	byte [esi], '7'
-	je	L_7
-	cmp	byte [esi], '6'
-	je	L_6
-	cmp	byte [esi], '5'
-	je	L_5
-	cmp	byte [esi], '4'
-	je	L_4
-	cmp	byte [esi], '3'
-	je	L_3
-	cmp	byte [esi], '2'
-	je	L_2
-	cmp	byte [esi], '1'
-	je	L_1
-L_0:	mov	byte [edi], 0b0001101
-	ret
-L_1:	mov	byte [edi], 0b0011001
-	ret
-L_2:	mov	byte [edi], 0b0010011
-	ret
-L_3:	mov	byte [edi], 0b0111101
-	ret
-L_4:	mov	byte [edi], 0b0100011
-	ret
-L_5:	mov	byte [edi], 0b0110001
-	ret
-L_6:	mov	byte [edi], 0b0101111
-	ret
-L_7:	mov	byte [edi], 0b0111011
-	ret
-L_8:	mov	byte [edi], 0b0110111
-	ret
-L_9:	mov	byte [edi], 0b0001011
-	ret
-
-G_code:
-	cmp	byte [esi], '9'
-	je	G_9
-	cmp	byte [esi], '8'
-	je	G_8
-	cmp	byte [esi], '7'
-	je	G_7
-	cmp	byte [esi], '6'
-	je	G_6
-	cmp	byte [esi], '5'
-	je	G_5
-	cmp	byte [esi], '4'
-	je	G_4
-	cmp	byte [esi], '3'
-	je	G_3
-	cmp	byte [esi], '2'
-	je	G_2
-	cmp	byte [esi], '1'
-	je	G_1
-G_0:	mov	byte [edi], 0b0100111
-	ret
-G_1:	mov	byte [edi], 0b0110011
-	ret
-G_2:	mov	byte [edi], 0b0011011
-	ret
-G_3:	mov	byte [edi], 0b0100001
-	ret
-G_4:	mov	byte [edi], 0b0011101
-	ret
-G_5:	mov	byte [edi], 0b0111001
-	ret
-G_6:	mov	byte [edi], 0b0000101
-	ret
-G_7:	mov	byte [edi], 0b0010001
-	ret
-G_8:	mov	byte [edi], 0b0001001
-	ret
-G_9:	mov	byte [edi], 0b0010111
-	ret
-
-R_code:
-	cmp	byte [esi], '9'
-	je	R_9
-	cmp	byte [esi], '8'
-	je	R_8
-	cmp	byte [esi], '7'
-	je	R_7
-	cmp	byte [esi], '6'
-	je	R_6
-	cmp	byte [esi], '5'
-	je	R_5
-	cmp	byte [esi], '4'
-	je	R_4
-	cmp	byte [esi], '3'
-	je	R_3
-	cmp	byte [esi], '2'
-	je	R_2
-	cmp	byte [esi], '1'
-	je	R_1
-R_0:	mov	byte [edi], 0b1110010
-	ret
-R_1:	mov	byte [edi], 0b1100110
-	ret
-R_2:	mov	byte [edi], 0b1101100
-	ret
-R_3:	mov	byte [edi], 0b1000010
-	ret
-R_4:	mov	byte [edi], 0b1011100
-	ret
-R_5:	mov	byte [edi], 0b1001110
-	ret
-R_6:	mov	byte [edi], 0b1010000
-	ret
-R_7:	mov	byte [edi], 0b1000100
-	ret
-R_8:	mov	byte [edi], 0b1001000
-	ret
-R_9:	mov	byte [edi], 0b1110100
-	ret
-
-black_bar:
+black:	; draw black bar
 	push	edi	; save previous dst ptr
-	mov	eax, [ebp+20]	; modwidth ctr
-width_loop:
-	mov	ecx, [ebp+16]	; height ctr
-	push	edi	; save dst ptr between vertical line draws
+	push	ebx	; save ebx
+	push	edx	; save edx
+	mov	ebx, [ebp+12]	; stride
+	mov	edx, [ebp+16]	; height counter
 height_loop:
+	push	edi	; save dst ptr before horizontal bar draw
+	mov	ecx, eax	; modwidth ctr
+width_loop:
 	mov	byte [edi], 0xfc	; put black pixel in [dst]
-	add	edi, [ebp+12]	; dst += stride
-	dec	ecx	; height ctr--
-	jnz	height_loop	; loop if height ctr != 0
-; end of height loop, line drawn vertically
-	pop	edi	; restore dst ptr before vertical line draw
 	inc	edi	; dst++
-	dec	eax	; modwidth ctr--
-	jnz	width_loop	; loop if width ctr != 0
-; end of width loop, line drawn horizontally & vertically
+	dec	ecx	; width ctr--
+	jnz	width_loop	; loop if width ctr!=0
+; end of width loop
+	pop	edi	; restore dst ptr from before the width loop
+	add	edi, ebx	; dst += stride
+	dec	edx	; height ctr--
+	jnz	height_loop	; loop if height ctr!=0
+; end of height loop
+	pop	edx	; restore edx
+	pop	ebx	; restore ebx
 	pop	edi	; restore previous dst ptr
 	ret
 	
