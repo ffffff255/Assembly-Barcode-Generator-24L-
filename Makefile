@@ -1,6 +1,6 @@
 EXEFILE = draw_ean13
 OBJECTS = draw_ean13.o main.o
-CCFMT = -m32
+CCFMT = -m32 -no-pie
 NASMFMT = -f elf32
 CCOPT = 
 NASMOPT = -w+all

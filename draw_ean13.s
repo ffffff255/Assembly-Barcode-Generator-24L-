@@ -87,6 +87,7 @@ white2:	add	edi, eax
 	add	edi, eax
 	add	edi, eax	; white bar
 	call	black
+	xor	eax, eax	; return 0
 ; epilogue:
 	pop	edi
 	pop	esi
