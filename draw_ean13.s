@@ -46,7 +46,6 @@ draw_ean13:	; void draw_ean13(void *img, unsigned int stride, unsigned int heigh
 ; prologue
 	push	ebp     ; save caller frame pointer
 	mov	ebp, esp        ; set frame pointer
-;	sub	esp, 30+2  ; allocate memory for the tables of encoding sequences and code values
 	push	ebx
 	push	esi
 	push	edi
@@ -134,7 +133,6 @@ white2:	add	edi, eax
 	pop	edi
 	pop	esi
 	pop	ebx
-	mov	esp, ebp        ; deallocate local data
 	pop	ebp     ; restore caller frame pointer
 	ret
 
