@@ -36,23 +36,21 @@ encode1:
 	inc	esi	; src++
 	add	bl, -'0'	; char to int
 	shl	bl, 1	; bl *= 2
-	test	dh, dh
-	js	G_skip	; keep G encoding if MSb==1
+	shl	dh, 1	; get L/G sequence value in carry, shift for next
+	jc	G_skip	; keep G encoding if carry==1
 	inc	bl	; offset to L encoding
 G_skip:	mov	dl, [code+ebx]	; dl - digit encoding
 ; inner digit-drawing loop:
 draw1:
-	test	dl, dl
-	jns	white1	; skip drawing black pixels if MSb==0
+	shl	dl, 1	; get encoding module in carry, shift for next
+	jnc	white1	; skip drawing black pixels if carry==0
 	call	black
 white1:	add	edi, eax	; dst += modwidth
-	shl	dl, 1	; get next encoding module
-	cmp	dl, 0b10000000
-	jne	draw1	; loop if end of encoding (padding) not reached
+	test	dl, ~0b10000000
+	jnz	draw1	; loop if end of encoding (padding) not reached
 ; end of inner loop
-	shl	dh, 1	; get next L/G sequence value
-	cmp	dh, 0b11000000
-	jne	encode1	; loop if end of sequence not reached
+	test	dh, ~0b11000000
+	jnz	encode1	; loop if end of sequence not reached
 ; end of first encoding loop
 ; draw center marker (01010):
 	add	edi, eax	; white bar
@@ -71,13 +69,12 @@ encode2:
 	mov	dl, [R_code+ebx]	; dl - R digit encoding
 ; inner digit-drawing loop:
 draw2:
-	test	dl, dl
-	jns	white2
+	shl	dl, 1
+	jnc	white2
 	call	black
 white2:	add	edi, eax
-	shl	dl, 1
-	cmp	dl, 0b10000000
-	jne	draw2
+	test	dl, ~0b10000000
+	jnz	draw2
 ; end of inner loop
 	dec	dh
 	jnz	encode2	; loop if remaining digits
