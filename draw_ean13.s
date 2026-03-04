@@ -21,8 +21,7 @@ draw_ean13:	; void draw_ean13(void *img, unsigned int stride, unsigned int heigh
 	xor	ebx, ebx	; set ebx to 0
 ; draw start marker (101):
 	call	black
-	add	edi, eax
-	add	edi, eax	; white bar
+	lea	edi, [edi+2*eax]	; white bar
 	call	black
 	add	edi, eax
 ; determine encoding sequence of digits 2-7 based on the first digit:
@@ -55,11 +54,9 @@ white1:	add	edi, eax	; dst += modwidth
 ; draw center marker (01010):
 	add	edi, eax	; white bar
 	call	black
-	add	edi, eax
-	add	edi, eax	; white bar
+	lea	edi, [edi+2*eax]	; white bar
 	call	black
-	add	edi, eax
-	add	edi, eax	; white bar
+	lea	edi, [edi+2*eax]	; white bar
 ; digit encoding loop (second half):
 	mov	dh, 6	; dh - counter
 encode2:
@@ -81,8 +78,7 @@ white2:	add	edi, eax
 ; end of second encoding loop
 ; draw end marker (101):
 	call	black
-	add	edi, eax
-	add	edi, eax	; white bar
+	lea	edi, [edi+2*eax]	; white bar
 	call	black
 	xor	eax, eax	; return 0
 ; epilogue:
